@@ -396,6 +396,24 @@
 
     .toast { position: fixed; bottom: 24px; right: 24px; background: #270e4a; color: white; padding: 12px 20px; border-radius: 8px; font-size: 13.5px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: 0.3s; z-index: 120; }
     .toast.show { opacity: 1; transform: translateY(-6px); }
+    /* WITHDRAWAL STATUS PAGE */
+.ws-stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+@media (max-width: 1100px) { .ws-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+.ws-stat-card { background: #faf7ff; border: 1px solid #e9d5ff; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.ws-stat-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: #4c1d95; }
+.ws-stat-val { font-size: 20px; font-weight: 800; color: #1e1b4b; }
+.ws-stat-sub { font-size: 11px; color: #6b7280; }
+.ws-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px; background: #faf7ff; border: 1px solid #e9d5ff; padding: 12px 14px; border-radius: 10px; }
+.ws-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; flex: 1; }
+.ws-filter-input, .ws-filter-select { padding: 8px 12px; border: 1px solid #d8b4fe; border-radius: 6px; font-size: 12.5px; color: #1e1b4b; background: #ffffff; outline: none; }
+.ws-filter-input { min-width: 210px; }
+.ws-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.ws-pill-ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.ws-pill-bad { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.ws-pill-pend { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+.ws-bank-badge { font-weight: 800; color: #3b0764; display: inline-block; padding: 3px 8px; border-radius: 6px; background: #f3e8ff; font-size: 12px; }
+.ws-btn-view { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; border-radius: 6px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ws-btn-view:hover { background: #ddd6fe; }
   </style>
 </head>
 <body>
@@ -500,6 +518,7 @@
           <li class="nav-item active" data-page="status-account" onclick="switchPage('status-account')">
             <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Status Account
           </li>
+          <li class="nav-item" data-page="withdrawal-status" onclick="switchPage('withdrawal-status')"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Withdrawal Status</li>
           <li class="nav-item" data-page="withdrawal" onclick="switchPage('withdrawal')">
             <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>Withdrawal
           </li>
@@ -662,6 +681,74 @@
           </section>
 
           <section id="page-withdrawal" class="page-section">
+            <section id="page-withdrawal-status" class="page-section">
+  <div class="panel-header">
+    <div>
+      <div class="breadcrumb-bar">Home &gt; <span>Withdrawal Status</span></div>
+      <h2>Withdrawal Status</h2>
+      <div class="panel-subtitle">Monitor and manage all withdrawal requests in real-time</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <button class="btn-primary" style="padding:8px 14px; font-size:12.5px;" onclick="switchPage('settings')">Edit in Settings</button>
+      <div class="date-box">
+        <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+        <div>
+          <strong id="wsLiveDateTime">Loading...</strong><br>
+          <span id="wsLiveDayName">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ws-stats-grid" id="wsStatsGrid"></div>
+
+  <div class="ws-toolbar">
+    <div class="ws-filters">
+      <input type="text" id="wsDateFilter" class="ws-filter-input" placeholder="Filter date (e.g. 22/09/2026)" oninput="renderWithdrawalStatusPage()">
+      <select id="wsBankFilter" class="ws-filter-select" onchange="renderWithdrawalStatusPage()">
+        <option value="all">All Banks</option>
+        <option value="Maybank">Maybank</option>
+        <option value="CIMB Bank">CIMB Bank</option>
+        <option value="RHB">RHB</option>
+        <option value="Hong Leong Bank">Hong Leong Bank</option>
+      </select>
+      <select id="wsStatusFilter" class="ws-filter-select" onchange="renderWithdrawalStatusPage()">
+        <option value="all">All Status</option>
+        <option value="Approved">Approved</option>
+        <option value="Pending">Pending</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <input type="text" id="wsSearchInput" class="ws-filter-input" placeholder="Search name or account number..." oninput="renderWithdrawalStatusPage()">
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-secondary" style="padding:7px 12px; font-size:12px;" onclick="resetWsFilters()">Reset</button>
+      <button class="btn-primary" style="padding:7px 12px; font-size:12px;" onclick="exportWithdrawalStatusCsv()">Export</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="main-table">
+      <thead>
+        <tr>
+          <th>NO.</th>
+          <th>NAMA</th>
+          <th>BANK</th>
+          <th>NO. AKAUN</th>
+          <th>KESELAMATAN</th>
+          <th>PERSETUJUAN</th>
+          <th>BAKI</th>
+          <th>TARIKH PERMOHONAN</th>
+          <th>TINDAKAN</th>
+        </tr>
+      </thead>
+      <tbody id="wsTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="panel-footer">
+    <div id="wsRecordInfo">Showing <strong>0</strong> records</div>
+  </div>
+</section>
             <div class="panel-header">
               <h2>Account Status</h2>
               <div class="date-box">
@@ -796,6 +883,31 @@
           </section>
 
           <section id="page-settings" class="page-section">
+            <div class="panel-header" style="margin-top: 26px;">
+  <div>
+    <h2>7. Manage Withdrawal Status List</h2>
+    <div class="panel-subtitle">Tambah, ubah, atau hapus baris data yang tampil di halaman Withdrawal Status</div>
+  </div>
+  <button class="btn-primary" onclick="addWithdrawalStatusRow()">+ Add Withdrawal Row</button>
+</div>
+<div class="table-wrap">
+  <table class="main-table">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Nama</th>
+        <th>Bank</th>
+        <th>No. Akaun</th>
+        <th>Keselamatan</th>
+        <th>Persetujuan</th>
+        <th>Baki (RM)</th>
+        <th>Tarikh &amp; Hari</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="settingsWsBody"></tbody>
+  </table>
+</div>
             <div class="panel-header">
               <div>
                 <h2>Settings &mdash; Sync, Login &amp; Data Editor</h2>
@@ -1797,6 +1909,215 @@
     pullFromCloud(true);
     setInterval(updateClockDisplay, 1000);
     setInterval(() => pullFromCloud(true), 15000);
+    const DEFAULT_WITHDRAWAL_STATUS = [
+  { nama: "RAFIDAH BINTI HUZAINI", bank: "Maybank", akaun: "12047020308***", keselamatan: "Rejected", persetujuan: "Rejected", baki: "RM402,000.00", tarikh: "22/09/2026\nTuesday" },
+  { nama: "MARIAH BINTI MANSOR", bank: "CIMB Bank", akaun: "7002572***", keselamatan: "Rejected", persetujuan: "Rejected", baki: "RM439,164.00", tarikh: "22/09/2026\nTuesday" },
+  { nama: "MOHD NOR SHARUL BIN SAHLAN", bank: "RHB", akaun: "26501900035***", keselamatan: "Safety", persetujuan: "Approved", baki: "RM422,951.00", tarikh: "21/09/2026\nMonday" },
+  { nama: "NOR AIN BINTI BAKRI", bank: "Maybank", akaun: "156235078***", keselamatan: "Safety", persetujuan: "Approved", baki: "RM503,325.00", tarikh: "21/09/2026\nMonday" },
+  { nama: "FATHIYYAH BINTI HASAN", bank: "CIMB Bank", akaun: "7035460***", keselamatan: "Not Safety", persetujuan: "Pending", baki: "RM481,114.00", tarikh: "21/09/2026\nMonday" },
+  { nama: "MOHD SUHAIMI BIN HARUN", bank: "RHB", akaun: "3010106158***", keselamatan: "Safety", persetujuan: "Approved", baki: "RM472,612.00", tarikh: "21/09/2026\nMonday" },
+  { nama: "CHIN MEI LA", bank: "Hong Leong Bank", akaun: "36950002***", keselamatan: "Safety", persetujuan: "Approved", baki: "RM429,192.00", tarikh: "20/09/2026\nSunday" },
+  { nama: "MOHD HAFIZ BIN MAK JASA", bank: "Maybank", akaun: "159012903***", keselamatan: "Safety", persetujuan: "Approved", baki: "RM445,528.00", tarikh: "20/09/2026\nSunday" }
+];
+
+if (!Array.isArray(appState.withdrawalStatusList) || appState.withdrawalStatusList.length === 0) {
+  appState.withdrawalStatusList = JSON.parse(JSON.stringify(DEFAULT_WITHDRAWAL_STATUS));
+}
+
+function parseRmNumber(str) {
+  const num = parseFloat(String(str || "0").replace(/[^0-9.]/g, ""));
+  return Number.isNaN(num) ? 0 : num;
+}
+
+function formatRmCurrency(num) {
+  return "RM" + Number(num || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderWsBadge(val, kind) {
+  if (kind === "safety") {
+    if (val === "Safety") return `<span class="ws-pill ws-pill-ok">&#10004; Safety</span>`;
+    if (val === "Not Safety") return `<span class="ws-pill ws-pill-pend">&#9888; Not Safety</span>`;
+    return `<span class="ws-pill ws-pill-bad">&#10006; Rejected</span>`;
+  }
+  if (val === "Approved") return `<span class="ws-pill ws-pill-ok">&#10004; Approved</span>`;
+  if (val === "Pending") return `<span class="ws-pill ws-pill-pend">&#9200; Pending</span>`;
+  return `<span class="ws-pill ws-pill-bad">&#10006; Rejected</span>`;
+}
+
+function renderWithdrawalStatusPage() {
+  const list = Array.isArray(appState.withdrawalStatusList) ? appState.withdrawalStatusList : [];
+  const wsDateEl = document.getElementById("wsLiveDateTime");
+  const wsDayEl = document.getElementById("wsLiveDayName");
+  if (wsDateEl && wsDayEl) {
+    const nowInfo = getFormattedNow();
+    wsDateEl.textContent = appState.clockMode === "custom" && appState.customDateTime ? appState.customDateTime : nowInfo.fullDateTime;
+    wsDayEl.textContent = appState.clockMode === "custom" && appState.customDateTime ? "Custom Time" : nowInfo.dayName;
+  }
+
+  const totalReq = list.length;
+  const approvedCnt = list.filter(i => i.persetujuan === "Approved").length;
+  const pendingCnt = list.filter(i => i.persetujuan === "Pending").length;
+  const rejectedCnt = list.filter(i => i.persetujuan === "Rejected").length;
+  const totalAmount = list.reduce((sum, item) => sum + parseRmNumber(item.baki), 0);
+
+  const statsGrid = document.getElementById("wsStatsGrid");
+  if (statsGrid) {
+    statsGrid.innerHTML = `
+      <div class="ws-stat-card"><div class="ws-stat-top"><span>Total Requests</span><span>&#128203;</span></div><div class="ws-stat-val">${totalReq}</div><div class="ws-stat-sub">All withdrawal requests</div></div>
+      <div class="ws-stat-card"><div class="ws-stat-top"><span style="color:#15803d;">Approved</span><span>&#10004;</span></div><div class="ws-stat-val" style="color:#15803d;">${approvedCnt}</div><div class="ws-stat-sub">Completed successfully</div></div>
+      <div class="ws-stat-card"><div class="ws-stat-top"><span style="color:#b45309;">Pending</span><span>&#9200;</span></div><div class="ws-stat-val" style="color:#b45309;">${pendingCnt}</div><div class="ws-stat-sub">Under review</div></div>
+      <div class="ws-stat-card"><div class="ws-stat-top"><span style="color:#b91c1c;">Rejected</span><span>&#10006;</span></div><div class="ws-stat-val" style="color:#b91c1c;">${rejectedCnt}</div><div class="ws-stat-sub">Not approved</div></div>
+      <div class="ws-stat-card"><div class="ws-stat-top"><span>Total Amount</span><span>&#128176;</span></div><div class="ws-stat-val" style="font-size:17px;">${formatRmCurrency(totalAmount)}</div><div class="ws-stat-sub">All withdrawal requests</div></div>
+    `;
+  }
+
+  const fDate = (document.getElementById("wsDateFilter")?.value || "").toLowerCase().trim();
+  const fBank = document.getElementById("wsBankFilter")?.value || "all";
+  const fStatus = document.getElementById("wsStatusFilter")?.value || "all";
+  const fSearch = (document.getElementById("wsSearchInput")?.value || "").toLowerCase().trim();
+
+  const filtered = list.filter(item => {
+    const matchDate = !fDate || String(item.tarikh || "").toLowerCase().includes(fDate);
+    const matchBank = fBank === "all" || String(item.bank || "").toLowerCase() === fBank.toLowerCase();
+    const matchStatus = fStatus === "all" || String(item.persetujuan || "").toLowerCase() === fStatus.toLowerCase();
+    const matchSearch = !fSearch || String(item.nama || "").toLowerCase().includes(fSearch) || String(item.akaun || "").toLowerCase().includes(fSearch);
+    return matchDate && matchBank && matchStatus && matchSearch;
+  });
+
+  const tbody = document.getElementById("wsTableBody");
+  if (tbody) {
+    tbody.innerHTML = filtered.length ? filtered.map((item, idx) => {
+      const tarikhHtml = String(item.tarikh || "-").replace(/\n/g, "<br><small style='color:#6b7280;'>") + (String(item.tarikh || "").includes("\n") ? "</small>" : "");
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td style="text-align:left; font-weight:700;">${item.nama}</td>
+          <td><span class="ws-bank-badge">${item.bank}</span></td>
+          <td>${item.akaun}</td>
+          <td>${renderWsBadge(item.keselamatan, "safety")}</td>
+          <td>${renderWsBadge(item.persetujuan, "approval")}</td>
+          <td style="font-weight:800;">${item.baki}</td>
+          <td style="font-size:12px;">${tarikhHtml}</td>
+          <td><button class="ws-btn-view" onclick="viewWithdrawalDetail(${idx})">&#128065; Lihat</button></td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="9" style="padding:20px; color:#6b7280;">No matching withdrawal records found.</td></tr>`;
+  }
+
+  const infoEl = document.getElementById("wsRecordInfo");
+  if (infoEl) infoEl.innerHTML = `Showing <strong>1 - ${filtered.length}</strong> of <strong>${filtered.length}</strong> records`;
+}
+
+function viewWithdrawalDetail(idx) {
+  const item = (appState.withdrawalStatusList || [])[idx];
+  if (!item) return;
+  showToast(`${item.nama} | ${item.bank} | ${item.baki} (${item.persetujuan})`);
+}
+
+function resetWsFilters() {
+  if (document.getElementById("wsDateFilter")) document.getElementById("wsDateFilter").value = "";
+  if (document.getElementById("wsBankFilter")) document.getElementById("wsBankFilter").value = "all";
+  if (document.getElementById("wsStatusFilter")) document.getElementById("wsStatusFilter").value = "all";
+  if (document.getElementById("wsSearchInput")) document.getElementById("wsSearchInput").value = "";
+  renderWithdrawalStatusPage();
+}
+
+function exportWithdrawalStatusCsv() {
+  const rows = appState.withdrawalStatusList || [];
+  const header = ["No", "Nama", "Bank", "No Akaun", "Keselamatan", "Persetujuan", "Baki", "Tarikh Permohonan"];
+  const lines = [header.join(",")];
+  rows.forEach((r, i) => {
+    const cleanDate = String(r.tarikh || "").replace(/\n/g, " ");
+    const vals = [i + 1, r.nama, r.bank, r.akaun, r.keselamatan, r.persetujuan, r.baki, cleanDate].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+    lines.push(vals.join(","));
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "withdrawal-status.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Withdrawal Status exported!");
+}
+
+function renderSettingsWithdrawalStatus() {
+  const sBody = document.getElementById("settingsWsBody");
+  if (!sBody) return;
+  const list = appState.withdrawalStatusList || [];
+  sBody.innerHTML = list.map((row, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><input type="text" value="${String(row.nama || "").replace(/"/g, "&quot;")}" onchange="updateWsField(${idx}, 'nama', this.value)" style="padding:6px; border:1px solid #d8b4fe; border-radius:4px; width:165px;"></td>
+      <td>
+        <select onchange="updateWsField(${idx}, 'bank', this.value)" style="padding:6px; border:1px solid #d8b4fe; border-radius:4px;">
+          <option value="Maybank" ${row.bank === "Maybank" ? "selected" : ""}>Maybank</option>
+          <option value="CIMB Bank" ${row.bank === "CIMB Bank" ? "selected" : ""}>CIMB Bank</option>
+          <option value="RHB" ${row.bank === "RHB" ? "selected" : ""}>RHB</option>
+          <option value="Hong Leong Bank" ${row.bank === "Hong Leong Bank" ? "selected" : ""}>Hong Leong Bank</option>
+        </select>
+      </td>
+      <td><input type="text" value="${String(row.akaun || "").replace(/"/g, "&quot;")}" onchange="updateWsField(${idx}, 'akaun', this.value)" style="padding:6px; border:1px solid #d8b4fe; border-radius:4px; width:125px;"></td>
+      <td>
+        <select onchange="updateWsField(${idx}, 'keselamatan', this.value)" style="padding:6px; border:1px solid #d8b4fe; border-radius:4px;">
+          <option value="Safety" ${row.keselamatan === "Safety" ? "selected" : ""}>Safety</option>
+          <option value="Not Safety" ${row.keselamatan === "Not Safety" ? "selected" : ""}>Not Safety</option>
+          <option value="Rejected" ${row.keselamatan === "Rejected" ? "selected" : ""}>Rejected</option>
+        </select>
+      </td>
+      <td>
+        <select onchange="updateWsField(${idx}, 'persetujuan', this.value)" style="padding:6px; border:1px solid #d8b4fe; border-radius:4px;">
+          <option value="Approved" ${row.persetujuan === "Approved" ? "selected" : ""}>Approved</option>
+          <option value="Pending" ${row.persetujuan === "Pending" ? "selected" : ""}>Pending</option>
+          <option value="Rejected" ${row.persetujuan === "Rejected" ? "selected" : ""}>Rejected</option>
+        </select>
+      </td>
+      <td><input type="text" value="${String(row.baki || "").replace(/"/g, "&quot;")}" onchange="updateWsField(${idx}, 'baki', this.value)" style="padding:6px; border:1px solid #d8b4fe; border-radius:4px; width:120px;"></td>
+      <td><input type="text" value="${String(row.tarikh || "").replace(/\n/g, " / ").replace(/"/g, "&quot;")}" onchange="updateWsField(${idx}, 'tarikh', this.value.replace(' / ', '\n'))" style="padding:6px; border:1px solid #d8b4fe; border-radius:4px; width:150px;"></td>
+      <td><button class="btn-danger" onclick="deleteWsRow(${idx})">Delete</button></td>
+    </tr>
+  `).join("");
+}
+
+function updateWsField(idx, field, val) {
+  if (!appState.withdrawalStatusList[idx]) return;
+  appState.withdrawalStatusList[idx][field] = val;
+}
+
+function addWithdrawalStatusRow() {
+  if (!Array.isArray(appState.withdrawalStatusList)) appState.withdrawalStatusList = [];
+  const nowInfo = getFormattedNow();
+  appState.withdrawalStatusList.push({
+    nama: "NEW MEMBER NAME",
+    bank: "Maybank",
+    akaun: "160012345***",
+    keselamatan: "Safety",
+    persetujuan: "Pending",
+    baki: "RM100,000.00",
+    tarikh: `${nowInfo.compactDate.slice(6,8)}/${nowInfo.compactDate.slice(4,6)}/${nowInfo.compactDate.slice(0,4)}\n${nowInfo.dayName}`
+  });
+  renderSettingsWithdrawalStatus();
+  showToast("Withdrawal row added");
+}
+
+function deleteWsRow(idx) {
+  appState.withdrawalStatusList.splice(idx, 1);
+  renderSettingsWithdrawalStatus();
+  showToast("Withdrawal row removed");
+}
+
+const _origSwitchPage = switchPage;
+switchPage = function(pageKey) {
+  _origSwitchPage(pageKey);
+  if (pageKey === "withdrawal-status") renderWithdrawalStatusPage();
+  if (pageKey === "settings") renderSettingsWithdrawalStatus();
+};
+
+const _origSyncUI = syncUI;
+syncUI = function() {
+  _origSyncUI();
+  renderWithdrawalStatusPage();
+};
   </script>
 </body>
 </html>
