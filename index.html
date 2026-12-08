@@ -409,12 +409,12 @@
         </div>
         <div>
           <h2 id="loginBrandTitle">FINANCE CENTER</h2>
-          <small>JSONBIN SHARED &bull; MULTI-EDITOR PORTAL</small>
+          <small>SHARED WORKSPACE &bull; MULTI-EDITOR PORTAL</small>
         </div>
       </div>
 
       <div class="login-title">Sign In to Shared Workspace</div>
-      <div class="login-subtitle">Data tersimpan &amp; disinkronkan lewat JSONBin.io</div>
+      <div class="login-subtitle">Data tersimpan &amp; disinkronkan lewat Cloud.io</div>
 
       <div id="loginError" class="login-error">Invalid username or password. Please try again.</div>
 
@@ -798,8 +798,8 @@
           <section id="page-settings" class="page-section">
             <div class="panel-header">
               <div>
-                <h2>Settings &mdash; JSONBin Sync, Login &amp; Data Editor</h2>
-                <div class="panel-subtitle">Perubahan yang disimpan akan dikirim ke JSONBin &amp; terlihat oleh semua pengguna</div>
+                <h2>Settings &mdash; Sync, Login &amp; Data Editor</h2>
+                <div class="panel-subtitle">Perubahan yang disimpan akan disinkronkan &amp; terlihat oleh semua pengguna</div>
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button class="btn-secondary" onclick="exportJsonData()">Export JSON</button>
@@ -812,11 +812,11 @@
             </div>
 
             <div class="settings-section-box">
-              <div class="settings-section-title">0. JSONBin.io Shared Database Config</div>
+              <div class="settings-section-title">0. Cloud.io Shared Database Config</div>
               <div class="settings-grid">
                 <div class="form-group">
                   <label>Bin ID</label>
-                  <input type="text" id="setBinId" placeholder="Masukkan Bin ID dari JSONBin.io">
+                  <input type="text" id="setBinId" placeholder="Masukkan Bin ID dari Cloud.io">
                 </div>
                 <div class="form-group">
                   <label>API Key (X-Master-Key)</label>
@@ -1144,13 +1144,13 @@
       ]
     };
 
-    let appState = JSON.parse(localStorage.getItem("financeCenterJsonBinV1")) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let appState = JSON.parse(localStorage.getItem("financeCenterCloudV1")) || JSON.parse(JSON.stringify(DEFAULT_STATE));
     if (!appState.binId && !INJECTED_BIN_ID.startsWith("__")) appState.binId = INJECTED_BIN_ID;
     if (!appState.apiKey && !INJECTED_API_KEY.startsWith("__")) appState.apiKey = INJECTED_API_KEY;
     if (!appState.loginUsername) appState.loginUsername = "admin";
     if (!appState.loginPassword) appState.loginPassword = "admin123";
 
-    function hasJsonBinConfig() {
+    function hasCloudConfig() {
       return Boolean((appState.binId || "").trim() && (appState.apiKey || "").trim());
     }
 
@@ -1159,15 +1159,15 @@
       const lbl = document.getElementById("syncLabel");
       if (!dot || !lbl) return;
       dot.classList.toggle("local", !isCloud);
-      lbl.textContent = text || (isCloud ? "JSONBin Sync" : "Local Mode");
+      lbl.textContent = text || (isCloud ? "Cloud Sync" : "Local Mode");
     }
 
-    async function pushToJsonBin() {
-      if (!hasJsonBinConfig()) {
+    async function pushToCloud() {
+      if (!hasCloudConfig()) {
         updateSyncPill(false, "Local Mode");
         return;
       }
-      const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(appState.binId.trim())}`;
+      const url = `https://api.Cloud.io/v3/b/${encodeURIComponent(appState.binId.trim())}`;
       try {
         const res = await fetch(url, {
           method: "PUT",
@@ -1181,7 +1181,7 @@
           })
         });
         if (res.ok) {
-          updateSyncPill(true, "JSONBin Saved");
+          updateSyncPill(true, "Cloud Saved");
         } else {
           updateSyncPill(false, "Bin Auth Err");
         }
@@ -1190,12 +1190,12 @@
       }
     }
 
-    async function pullFromJsonBin(silent = true) {
-      if (!hasJsonBinConfig()) {
+    async function pullFromCloud(silent = true) {
+      if (!hasCloudConfig()) {
         updateSyncPill(false, "Local Mode");
         return;
       }
-      const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(appState.binId.trim())}/latest`;
+      const url = `https://api.Cloud.io/v3/b/${encodeURIComponent(appState.binId.trim())}/latest`;
       try {
         const res = await fetch(url, {
           method: "GET",
@@ -1213,12 +1213,12 @@
               binId: remote.binId || keepBin,
               apiKey: remote.apiKey || keepKey
             });
-            localStorage.setItem("financeCenterJsonBinV1", JSON.stringify(appState));
+            localStorage.setItem("financeCenterCloudV1", JSON.stringify(appState));
             syncUI();
-            updateSyncPill(true, "JSONBin Sync");
-            if (!silent) showToast("Data disinkronkan dari JSONBin!");
+            updateSyncPill(true, "Cloud Sync");
+            if (!silent) showToast("Data disinkronkan dari Cloud!");
           } else {
-            updateSyncPill(true, "JSONBin Ready");
+            updateSyncPill(true, "Cloud Ready");
             if (!silent) showToast("Bin kosong — simpan data untuk menginisialisasi!");
           }
         } else {
@@ -1261,7 +1261,7 @@
 
     async function handleLoginSubmit(e) {
       e.preventDefault();
-      await pullFromJsonBin(true);
+      await pullFromCloud(true);
       const u = document.getElementById("loginUsername").value.trim();
       const p = document.getElementById("loginPassword").value;
       const remember = document.getElementById("loginRemember").checked;
@@ -1307,9 +1307,9 @@
     }
 
     function persist() {
-      localStorage.setItem("financeCenterJsonBinV1", JSON.stringify(appState));
+      localStorage.setItem("financeCenterCloudV1", JSON.stringify(appState));
       syncUI();
-      pushToJsonBin();
+      pushToCloud();
     }
 
     function showToast(msg) {
@@ -1736,7 +1736,7 @@
       member.verifEmail = document.getElementById("setVerifEmail").value;
 
       persist();
-      showToast("Saved & synced to JSONBin!");
+      showToast("Saved & synced to Cloud!");
       switchPage("status-account");
     }
 
@@ -1793,10 +1793,10 @@
     const hasSession = sessionStorage.getItem("fcLoggedIn") === "1";
     if (remembered) document.getElementById("loginUsername").value = remembered;
     applyAuthView(hasSession || remembered === appState.loginUsername);
-    updateSyncPill(hasJsonBinConfig(), hasJsonBinConfig() ? "JSONBin Sync" : "Local Mode");
-    pullFromJsonBin(true);
+    updateSyncPill(hasCloudConfig(), hasCloudConfig() ? "Synced" : "Local Mode");
+    pullFromCloud(true);
     setInterval(updateClockDisplay, 1000);
-    setInterval(() => pullFromJsonBin(true), 15000);
+    setInterval(() => pullFromCloud(true), 15000);
   </script>
 </body>
 </html>
