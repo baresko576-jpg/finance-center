@@ -2118,6 +2118,19 @@ syncUI = function() {
   _origSyncUI();
   renderWithdrawalStatusPage();
 };
+    window.addEventListener("unhandledrejection", function(event) {
+  if (String(event.reason || "").includes("jsonbin") || String(event.reason || "").includes("Failed to fetch")) {
+    event.preventDefault();
+    if (typeof renderWithdrawalStatusPage === "function") renderWithdrawalStatusPage();
+  }
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+  if (!Array.isArray(appState.withdrawalStatusList) || appState.withdrawalStatusList.length === 0) {
+    appState.withdrawalStatusList = JSON.parse(JSON.stringify(DEFAULT_WITHDRAWAL_STATUS));
+  }
+  renderWithdrawalStatusPage();
+});
   </script>
 </body>
 </html>
